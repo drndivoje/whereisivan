@@ -2,6 +2,10 @@ package rocks.drnd.whereisivan.data
 
 import rocks.drnd.whereisivan.model.Activity
 
+/**
+ * In-memory implementation of the ActivityRepository interface.
+ * This is not thread safe implementation.
+ */
 class InMemoryActivityRepository : ActivityRepository {
     private var activityMap = hashMapOf<String, Activity>()
 

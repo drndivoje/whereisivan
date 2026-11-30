@@ -1,14 +1,11 @@
 package rocks.drnd.whereisivan.plugins
 
-import io.ktor.http.HttpStatusCode
+import io.ktor.http.*
 import io.ktor.server.application.*
-
-import io.ktor.server.application.Application
-import io.ktor.server.application.install
-import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.request.ContentTransformationException
-import io.ktor.server.response.respond
+import io.ktor.server.response.*
 import rocks.drnd.whereisivan.service.ActivityNotFoundException
 
 fun Application.configureResponseCodes() {
@@ -27,6 +24,9 @@ fun Application.configureResponseCodes() {
         }
         exception<BadRequestException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, cause.localizedMessage)
+        }
+        exception<IllegalStateException> { call, cause ->
+            call.respond(HttpStatusCode.Conflict, cause.localizedMessage)
         }
     }
 

@@ -10,6 +10,9 @@ class StartActivityRequestValidator : Validator<StartActivityRequest> {
         if (input.startTime <= 0) {
             errors.add("Start time must be a positive value in milliseconds")
         }
+        if (input.startTime > System.currentTimeMillis()) {
+            errors.add("Start time cannot be in the future")
+        }
         return if (errors.isEmpty()) {
             ValidationResult.SUCCESS
         } else {

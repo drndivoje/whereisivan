@@ -136,4 +136,23 @@ class ActivityRouteKtTest {
             assertTrue(bodyAsText().contains("unknown"))
         }
     }
+
+    @Test
+    fun shouldNotCreateActivityWithStartTimeInFuture() = testApplication {
+        application {
+            module()
+        }
+        val futureTime = Instant.now().toEpochMilli() + 100000
+        val startActivityStr = "{\"startTime\":$futureTime}"
+        client.post(urlString = "/api/activity") {
+            contentType(ContentType.Application.Json)
+            accept(ContentType.Application.Json)
+            setBody(
+                startActivityStr
+            )
+        }.apply {
+            assertEquals(HttpStatusCode.BadRequest, status)
+            assertTrue(bodyAsText().contains("Start time cannot be in the future"))
+        }
+    }
 }

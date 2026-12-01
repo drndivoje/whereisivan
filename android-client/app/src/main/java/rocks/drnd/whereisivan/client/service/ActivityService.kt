@@ -33,18 +33,24 @@ class ActivityService(
         if (activity == null || isActivityEmpty(activity)) {
             return ActivitySyncResponse(true, 0L)
         }
+        val prevSyncTime = activity.syncTime
         if (isSyncTimeZero(activity)) {
             val createdActivity = remoteActivityRepository.createActivity(activity.startTime)
             localActivityRepository.updateActivity(createdActivity)
         }
-        val waypoints = localActivityRepository.getWaypointsAfter(activityId, activity.syncTime)
+        val waypoints = localActivityRepository.getWaypointsAfter(activityId, prevSyncTime)
 
         return if (waypoints.isEmpty()) {
             // Nothing new to upload: not an error, sync time stays where it was.
             ActivitySyncResponse(false, activity.syncTime)
         } else {
-            remoteActivityRepository.saveWaypoints(activityId, waypoints)
-            ActivitySyncResponse(false, waypoints.last().time)
+            val saveWaypoints = remoteActivityRepository.saveWaypoints(activityId, waypoints)
+            if (saveWaypoints) {
+                return ActivitySyncResponse(false, waypoints.last().time)
+
+            } else {
+                return ActivitySyncResponse(true, prevSyncTime)
+            }
         }
     }
 

@@ -20,17 +20,18 @@ class ActivityServiceTest {
     private val service = ActivityService(localRepository, remoteRepository)
 
     @Test
-    fun `syncActivity returns unchanged sync time when all waypoints are already synced`() = runBlocking {
-        val activity = Activity(id = ACTIVITY_ID, startTime = START_TIME, syncTime = SYNC_TIME)
-        every { localRepository.getActivity(ACTIVITY_ID) } returns activity
-        every { localRepository.getWaypointsAfter(ACTIVITY_ID, SYNC_TIME) } returns emptyList()
+    fun `syncActivity returns unchanged sync time when all waypoints are already synced`() =
+        runBlocking {
+            val activity = Activity(id = ACTIVITY_ID, startTime = START_TIME, syncTime = SYNC_TIME)
+            every { localRepository.getActivity(ACTIVITY_ID) } returns activity
+            every { localRepository.getWaypointsAfter(ACTIVITY_ID, SYNC_TIME) } returns emptyList()
 
-        val response = service.syncActivity(ACTIVITY_ID)
+            val response = service.syncActivity(ACTIVITY_ID)
 
-        assertEquals(ActivitySyncResponse(isError = false, syncTime = SYNC_TIME), response)
-        coVerify(exactly = 0) { remoteRepository.saveWaypoints(any(), any()) }
-        coVerify(exactly = 0) { remoteRepository.createActivity(any()) }
-    }
+            assertEquals(ActivitySyncResponse(isError = false, syncTime = SYNC_TIME), response)
+            coVerify(exactly = 0) { remoteRepository.saveWaypoints(any(), any()) }
+            coVerify(exactly = 0) { remoteRepository.createActivity(any()) }
+        }
 
     @Test
     fun `syncActivity does not fail for a new activity without waypoints`() = runBlocking {
@@ -40,7 +41,7 @@ class ActivityServiceTest {
             activity.copy(syncTime = SYNC_TIME)
         every { localRepository.getWaypointsAfter(ACTIVITY_ID, 0L) } returns emptyList()
 
-        val response = service.syncActivity(ACTIVITY_ID)
+        val response = service.syncActgit ivity(ACTIVITY_ID)
 
         assertEquals(ActivitySyncResponse(isError = false, syncTime = 0L), response)
         coVerify(exactly = 1) { remoteRepository.createActivity(START_TIME) }
@@ -53,12 +54,31 @@ class ActivityServiceTest {
         val waypoints = listOf(waypoint(SYNC_TIME + 1_000L), waypoint(SYNC_TIME + 2_000L))
         every { localRepository.getActivity(ACTIVITY_ID) } returns activity
         every { localRepository.getWaypointsAfter(ACTIVITY_ID, SYNC_TIME) } returns waypoints
-
+        coEvery { remoteRepository.saveWaypoints(ACTIVITY_ID, waypoints) } returns true
         val response = service.syncActivity(ACTIVITY_ID)
 
         assertEquals(ActivitySyncResponse(isError = false, syncTime = SYNC_TIME + 2_000L), response)
         coVerify(exactly = 1) { remoteRepository.saveWaypoints(ACTIVITY_ID, waypoints) }
     }
+
+    @Test
+    fun `syncActivity fails to upload new waypoints and returns time of the last one`() =
+        runBlocking {
+            val activity = Activity(id = ACTIVITY_ID, startTime = START_TIME, syncTime = SYNC_TIME)
+            val waypoints = listOf(waypoint(SYNC_TIME + 1_000L), waypoint(SYNC_TIME + 2_000L))
+            every { localRepository.getActivity(ACTIVITY_ID) } returns activity
+            every { localRepository.getWaypointsAfter(ACTIVITY_ID, SYNC_TIME) } returns waypoints
+            coEvery { remoteRepository.saveWaypoints(ACTIVITY_ID, waypoints) } returns false
+
+            val response = service.syncActivity(ACTIVITY_ID)
+
+            assertEquals(
+                ActivitySyncResponse(isError = true, syncTime = SYNC_TIME),
+                response
+            )
+            coVerify(exactly = 1) { remoteRepository.saveWaypoints(ACTIVITY_ID, waypoints) }
+        }
+
 
     @Test
     fun `syncActivity reports an error for an unknown activity`() = runBlocking {

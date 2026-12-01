@@ -47,7 +47,7 @@ class RemoteActivityRepository(private val activityApi: ActivityApi) : ActivityR
         TODO("Not yet implemented")
     }
 
-    suspend fun saveWaypoints(activityId: String, waypoints: List<Waypoint>) {
+    suspend fun saveWaypoints(activityId: String, waypoints: List<Waypoint>): Boolean {
         Log.i(javaClass.name, "Add waypoints size of  ${waypoints.size}")
         activityApi.track(activityId, waypoints.map { w ->
             LocationTimeStamp(
@@ -59,11 +59,13 @@ class RemoteActivityRepository(private val activityApi: ActivityApi) : ActivityR
                     this.javaClass.name,
                     "Failed to save  ${waypoints.size} waypoints for the activity: $activityId"
                 )
+                return false
             } else {
                 Log.i(
                     this.javaClass.name,
                     "Successfully saved  \${waypoints.size} waypoints for the activity: \$activityId "
                 )
+                return true
             }
         }
     }

@@ -41,7 +41,7 @@ class ActivityServiceTest {
             activity.copy(syncTime = SYNC_TIME)
         every { localRepository.getWaypointsAfter(ACTIVITY_ID, 0L) } returns emptyList()
 
-        val response = service.syncActgit ivity(ACTIVITY_ID)
+        val response = service.syncActivity(ACTIVITY_ID)
 
         assertEquals(ActivitySyncResponse(isError = false, syncTime = 0L), response)
         coVerify(exactly = 1) { remoteRepository.createActivity(START_TIME) }

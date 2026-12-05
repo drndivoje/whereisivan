@@ -35,7 +35,8 @@ fun timeStampDifferenceString(epochMillis: Long): String {
     val currentTime = Instant.now().toEpochMilli()
     val differenceInSeconds = (currentTime - epochMillis) / 1000
     return when {
-        differenceInSeconds < 60 -> "Just now"
+        differenceInSeconds < 30 -> "Just now"
+        differenceInSeconds < 90 -> "1 minute ago"
         differenceInSeconds < 3600 -> "${differenceInSeconds / 60} minutes ago"
         differenceInSeconds < 86400 -> "${differenceInSeconds / 3600} hours ago"
         else -> "${differenceInSeconds / 86400} days ago"

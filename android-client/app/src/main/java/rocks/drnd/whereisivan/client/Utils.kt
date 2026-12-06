@@ -10,6 +10,12 @@ import kotlin.math.abs
 
 const val LOG_LABEL = "Util"
 
+private const val HALF_MIN = 30;
+private const val MIN_AND_HALF = 90;
+private const val ONE_HOUR = 3600;
+
+private const val ONE_DAY = 86400;
+
 @OptIn(ExperimentalStdlibApi::class)
 fun String.md5(): String {
     val md = MessageDigest.getInstance("MD5")
@@ -35,11 +41,11 @@ fun timeStampDifferenceString(epochMillis: Long): String {
     val currentTime = Instant.now().toEpochMilli()
     val differenceInSeconds = (currentTime - epochMillis) / 1000
     return when {
-        differenceInSeconds < 30 -> "Just now"
-        differenceInSeconds < 90 -> "1 minute ago"
-        differenceInSeconds < 3600 -> "${differenceInSeconds / 60} minutes ago"
-        differenceInSeconds < 86400 -> "${differenceInSeconds / 3600} hours ago"
-        else -> "${differenceInSeconds / 86400} days ago"
+        differenceInSeconds < HALF_MIN -> "Just now"
+        differenceInSeconds < MIN_AND_HALF -> "1 minute ago"
+        differenceInSeconds < ONE_HOUR -> "${differenceInSeconds / 60} minutes ago"
+        differenceInSeconds < ONE_DAY -> "${differenceInSeconds / 3600} hours ago"
+        else -> "${differenceInSeconds / ONE_DAY} days ago"
     }
 }
 

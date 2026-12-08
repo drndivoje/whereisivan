@@ -11,6 +11,19 @@ class ActivityTrackingTest {
     private val lon2 = 13.37712391
 
     @Test
+    fun shouldReturnLatestLocationTrack() {
+        val tracking = ActivityTracking()
+        tracking.add(lon2, lat, 10)
+        tracking.add(lon1, lat, 0)
+        tracking.add(lon2, lat, 100)
+        tracking.add(lon2, lat, 1000)
+        tracking.add(lon2, lat, 140)
+        assertEquals(lat, tracking.getLastLatitude())
+        assertEquals(lon2, tracking.getLastLongitude())
+        assertEquals(1000, tracking.getLastTimeStamp())
+    }
+
+    @Test
     fun shouldKeepSubSecondPrecisionForElapsedTime() {
         val tracking = ActivityTracking()
         tracking.add(lon1, lat, 0)

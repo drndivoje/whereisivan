@@ -9,6 +9,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import rocks.drnd.whereisivan.client.LocationTimeStamp
 private const val PREFIX: String = "api"
@@ -66,6 +67,8 @@ class ActivityApi(
                 )
             }
 
+        } catch (e: CancellationException) {
+            throw e
         } catch (
             e: Throwable
         ) {

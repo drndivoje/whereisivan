@@ -46,8 +46,9 @@ class ActivityService(
         } else {
             val saveWaypoints = remoteActivityRepository.saveWaypoints(activityId, waypoints)
             if (saveWaypoints) {
-                return ActivitySyncResponse(false, waypoints.last().time)
-
+                val newSyncTime = waypoints.last().time
+                localActivityRepository.updateSyncTime(activityId, newSyncTime)
+                return ActivitySyncResponse(false, newSyncTime)
             } else {
                 return ActivitySyncResponse(true, prevSyncTime)
             }

@@ -59,6 +59,7 @@ class ActivityServiceTest {
 
         assertEquals(ActivitySyncResponse(isError = false, syncTime = SYNC_TIME + 2_000L), response)
         coVerify(exactly = 1) { remoteRepository.saveWaypoints(ACTIVITY_ID, waypoints) }
+        coVerify(exactly = 1) { localRepository.updateSyncTime(ACTIVITY_ID, SYNC_TIME + 2_000L) }
     }
 
     @Test
@@ -77,6 +78,7 @@ class ActivityServiceTest {
                 response
             )
             coVerify(exactly = 1) { remoteRepository.saveWaypoints(ACTIVITY_ID, waypoints) }
+            coVerify(exactly = 0) { localRepository.updateSyncTime(any(), any()) }
         }
 
 

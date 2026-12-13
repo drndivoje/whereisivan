@@ -89,6 +89,10 @@ class LocalActivityRepository(
         return waypointDao.findByActivityId(activityId)
     }
 
+    suspend fun updateSyncTime(activityId: String, syncTime: Long) {
+        withContext(IO) { activityDao.updateSyncTime(activityId, syncTime) }
+    }
+
     fun getWaypointsAfter(activityId: String, timeStamp: Long): List<Waypoint> {
         return waypointDao.findAfter(activityId, timeStamp);
     }

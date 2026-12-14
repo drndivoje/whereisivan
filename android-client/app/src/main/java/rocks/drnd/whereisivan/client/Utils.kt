@@ -37,15 +37,20 @@ fun convertEpochMillisToDateString(epochMillis: Long): String {
     return formatter.format(instant)
 }
 
-fun timeStampDifferenceString(epochMillis: Long): String {
-    val currentTime = Instant.now().toEpochMilli()
-    val differenceInSeconds = (currentTime - epochMillis) / 1000
+private fun pluralize(count: Long, unit: String): String =
+    if (count == 1L) "$count $unit ago" else "$count ${unit}s ago"
+
+fun timeStampDifferenceString(
+    epochMillis: Long,
+    now: Long = Instant.now().toEpochMilli()
+): String {
+    val differenceInSeconds = (now - epochMillis) / 1000
     return when {
         differenceInSeconds < HALF_MIN -> "Just now"
         differenceInSeconds < MIN_AND_HALF -> "1 minute ago"
-        differenceInSeconds < ONE_HOUR -> "${differenceInSeconds / 60} minutes ago"
-        differenceInSeconds < ONE_DAY -> "${differenceInSeconds / 3600} hours ago"
-        else -> "${differenceInSeconds / ONE_DAY} days ago"
+        differenceInSeconds < ONE_HOUR -> pluralize(differenceInSeconds / 60, "minute")
+        differenceInSeconds < ONE_DAY -> pluralize(differenceInSeconds / ONE_HOUR, "hour")
+        else -> pluralize(differenceInSeconds / ONE_DAY, "day")
     }
 }
 

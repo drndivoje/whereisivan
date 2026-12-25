@@ -8,7 +8,7 @@ A personal bicycle tracking application that streams real-time GPS data from an 
 
 | Idle | Recording |
 |------|-----------|
-| ![Main screen — ready to start a ride](screenshoots/android_main.png) | ![Recording screen — active ride in progress](screenshoots/android_start_activity.png) |
+| ![Main screen — ready to start a ride](screenshots/android_main.png) | ![Recording screen — active ride in progress](screenshots/android_start_activity.png) |
 
 **Main screen (left):** Tap "Start Activity" to begin a ride. Two tabs — Track (current ride) and History (past rides).
 
@@ -16,7 +16,7 @@ A personal bicycle tracking application that streams real-time GPS data from an 
 
 ## Dashboard
 
-![Dashboard — live position of the current ride](screenshoots/whereisivan_dashboard.png)
+![Dashboard — live position of the current ride](screenshots/whereisivan_dashboard.png)
 
 Shows the cyclist's live position on a map, with elapsed time, speed, distance, and last update time. The map requires a tile server URL; see the [dashboard README](dashboard/README.md#map-tiles-required).
 

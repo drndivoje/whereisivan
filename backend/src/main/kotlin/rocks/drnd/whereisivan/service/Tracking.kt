@@ -1,6 +1,5 @@
 package rocks.drnd.whereisivan.service
 
-import io.github.drndivoje.vluent.api.Vluent
 import io.ktor.util.logging.*
 import rocks.drnd.whereisivan.data.ActivityRepository
 import rocks.drnd.whereisivan.data.GpxExporter
@@ -33,11 +32,19 @@ class TrackingService(private val activityRepository: ActivityRepository, val gp
 
     fun recordLocation(activityId: String, locationRequests: List<LocationTrackingRequest>): Activity {
         val activity = findActivityById(activityId)
-        Vluent.create().on(locationRequests, LocationTrackingRequestValidator()).validateAndConvert { result ->
-            if (!result.isSuccess) {
-                throw IllegalArgumentException("Invalid location tracking request: ${result.errors.joinToString("; ")}")
-            }
+
+        val validationResult = validate(locationRequests)
+        if (!validationResult.isValid) {
+            throw IllegalArgumentException(
+                "Invalid location tracking request: ${
+                    validationResult.messages.joinToString(
+                        "; "
+                    )
+                }"
+            )
+
         }
+
         locationRequests.forEach {
             activity.track(
                 lon = it.longitude,

@@ -1,22 +1,21 @@
 package rocks.drnd.whereisivan.route
 
+import io.github.drndivoje.vluent.api.Rules
 import io.github.drndivoje.vluent.api.ValidationResult
 import io.github.drndivoje.vluent.api.Validator
+import io.github.drndivoje.vluent.api.Vluent
 
 class StartActivityRequestValidator : Validator<StartActivityRequest> {
+    val rules: Validator<StartActivityRequest> = Vluent.validator(StartActivityRequest::class.java)
+        .field("startTime", StartActivityRequest::startTime, Rules.positive())
+        .field(
+            "startTime",
+            StartActivityRequest::startTime,
+            Rules.max(System.currentTimeMillis()).withMessage("Start time cannot be in the future")
+        )
+        .build()
 
     override fun validate(input: StartActivityRequest): ValidationResult {
-        val errors = mutableListOf<String>()
-        if (input.startTime <= 0) {
-            errors.add("Start time must be a positive value in milliseconds")
-        }
-        if (input.startTime > System.currentTimeMillis()) {
-            errors.add("Start time cannot be in the future")
-        }
-        return if (errors.isEmpty()) {
-            ValidationResult.SUCCESS
-        } else {
-            ValidationResult.createError(errors.joinToString("; "))
-        }
+        return rules.validate(input)
     }
 }

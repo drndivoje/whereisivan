@@ -1,6 +1,5 @@
 package rocks.drnd.whereisivan.route
 
-import io.github.drndivoje.vluent.api.Vluent
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -12,15 +11,21 @@ import rocks.drnd.whereisivan.service.TrackingService
 
 fun Application.activityRoutes() {
     val trackingService: TrackingService by inject()
+    val startActivityRequestValidator: StartActivityRequestValidator by inject()
     val log = this.log
 
     routing {
         post("/api/activity") {
             val startActivityRequest = call.receive<StartActivityRequest>()
-            Vluent.create().on(startActivityRequest, StartActivityRequestValidator()).validateAndConvert {
-                if (!it.isSuccess) {
-                    throw IllegalArgumentException("Invalid start activity request: ${it.errors.joinToString("; ")}")
-                }
+            val validationResult = startActivityRequestValidator.validate(startActivityRequest)
+            if (!validationResult.isValid) {
+                throw IllegalArgumentException(
+                    "Invalid start activity request: ${
+                        validationResult.messages.joinToString(
+                            "; "
+                        )
+                    }"
+                )
             }
             val savedActivity = trackingService.startTracking(startActivityRequest.startTime)
             call.respond(savedActivity.activityId)

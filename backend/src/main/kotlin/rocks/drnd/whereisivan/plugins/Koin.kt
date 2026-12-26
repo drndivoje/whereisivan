@@ -9,6 +9,7 @@ import org.koin.logger.slf4jLogger
 import rocks.drnd.whereisivan.data.ActivityRepository
 import rocks.drnd.whereisivan.data.GpxExporter
 import rocks.drnd.whereisivan.data.InMemoryActivityRepository
+import rocks.drnd.whereisivan.route.StartActivityRequestValidator
 import rocks.drnd.whereisivan.service.TrackingService
 import java.nio.file.Files
 import kotlin.io.path.Path
@@ -30,6 +31,7 @@ fun Application.configureKoin() {
             singleOf(::InMemoryActivityRepository) { bind<ActivityRepository>() }
             single { GpxExporter(gpxExportFolder) }
             singleOf(::TrackingService)
+            singleOf(::StartActivityRequestValidator)
         })
     }
 }

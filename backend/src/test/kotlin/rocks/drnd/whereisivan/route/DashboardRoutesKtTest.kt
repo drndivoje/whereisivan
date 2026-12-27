@@ -43,7 +43,7 @@ class DashboardRoutesKtTest {
             activityId = bodyAsText()
         }
          route.forEach {
-             val timestamp = Instant.now().toEpochMilli() + (1000 * 60 * 60)
+             val timestamp = Instant.now().toEpochMilli()
              val trackActivityStr = "[{\n" +
                      "\"longitude\": " + it[0] + ",\n" +
                      "\"latitude\": " + it[1] +",\n" +

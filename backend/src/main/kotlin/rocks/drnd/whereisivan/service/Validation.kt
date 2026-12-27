@@ -10,7 +10,13 @@ import rocks.drnd.whereisivan.route.LocationTrackingRequest
 
 val locationTrackingRequestValidator: Validator<LocationTrackingRequest> =
     Vluent.validator(LocationTrackingRequest::class.java)
-        .field("timestamp", LocationTrackingRequest::timeStamp, positive())
+        .field("timestamp", LocationTrackingRequest::timeStamp, positive<Long>().and { it ->
+            if (it > System.currentTimeMillis()) {
+                ValidationResult.invalid("Timestamp cannot be in future")
+            } else {
+                ValidationResult.valid()
+            }
+        })
         .field("latitude", LocationTrackingRequest::latitude, between(-90.0, 90.0))
         .field("longitude", LocationTrackingRequest::longitude, between(-180.0, 180.0))
         .build()

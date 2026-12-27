@@ -61,6 +61,8 @@ class TrackingServiceTest {
     fun shouldNotRecordInvalidLocation() {
         val gpxFolder = Files.createTempDirectory("gpx")
         val invalidTimestampLocationTrackingRequest = LocationTrackingRequest(10.0, 50.0, -1)
+        val invalidTimestampLocationTrackingRequest2 = LocationTrackingRequest(10.0, 50.0, System.currentTimeMillis() + 1000)
+
         val invalidLongitudeTrackingRequest = LocationTrackingRequest(-91.0, 50.0, -1)
         val invalidLatitudeTrackingRequest = LocationTrackingRequest(10.0, 181.0, -1)
 
@@ -68,6 +70,9 @@ class TrackingServiceTest {
         val first = service.startTracking(1000L)
         assertFails {
             service.recordLocation(first.activityId, listOf(invalidTimestampLocationTrackingRequest))
+        }
+        assertFails {
+            service.recordLocation(first.activityId, listOf(invalidTimestampLocationTrackingRequest2))
         }
         assertFails {
             service.recordLocation(first.activityId, listOf(invalidLongitudeTrackingRequest))
